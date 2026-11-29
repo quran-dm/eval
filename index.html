@@ -27,6 +27,7 @@ h2{margin:0 0 20px;font-size:24px}
 .tabs2 button:first-child{flex:2}.tabs2 button.on{background:#fff;color:var(--navy);box-shadow:0 1px 6px #3b466624}
 .tabs2 button:focus-visible{outline:3px solid var(--rose);outline-offset:1px}
 .card2[hidden]{display:none}.card2 .mut{margin:0 0 4px}
+.hint{margin:2px 0 8px;font-size:14px;color:#8a3a33;background:#fbf0ee;border-radius:10px;padding:8px 12px;line-height:1.6}.hint[hidden]{display:none}
 .wl{margin-bottom:6px}.wl small{display:block;color:var(--mut);font-size:15px;font-weight:500;line-height:1.4}.wl h2{margin:0 0 4px;font-size:28px;line-height:1.35}
 label.f{display:block;font-weight:700;margin:18px 0 6px}label.f b{color:var(--red)}
 input[type=text],select,textarea{width:100%;font:inherit;padding:13px 16px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--navy)}
@@ -175,17 +176,18 @@ function p2(){
  $("view").innerHTML=`<div class="err top" id="err0" role="alert"></div><h2>تقييم ${CATS[S.cat]==="معلمة"?"المعلمات":CATS[S.cat]==="إدارية"?"الإداريات":CATS[S.cat]==="حاضنة"?"الحاضنات":"الحارسات"}</h2><p class="mut">${esc(S.emp)}${S.edit?" · تعديل تقييم سابق":""}</p><span class="count" id="cnt"></span>
  ${L.map((c,i)=>{const m=c[1];return `<details ${i==0?"open":""}><summary><span>${c[0]}</span><small id="b${i}">من ${m}</small></summary><div class="body"><ul class="subs">${c[2].map(x=>`<li><span>${x[0]}</span><b>${x[1]}</b></li>`).join("")}</ul>
  <div class="chips">${Array.from({length:m},(_,k)=>`<button type="button" class="chip ${S.sc[i]==k+1?"sel":""}" data-i="${i}" data-v="${k+1}">${k+1}</button>`).join("")}</div>
- <label class="f" for="n${i}">الملاحظات <b id="rq${i}"></b></label><textarea id="n${i}" rows="2" data-n="${i}">${esc(S.nt[i])}</textarea></div></details>`}).join("")}
+ <label class="f" for="n${i}">الملاحظات <b id="rq${i}"></b></label><p class="hint" id="rh${i}" hidden></p><textarea id="n${i}" rows="2" data-n="${i}">${esc(S.nt[i])}</textarea></div></details>`}).join("")}
  <label class="f" for="free">مساحة حرة وتفاصيل</label><textarea id="free" rows="3">${esc(S.free)}</textarea>
  <div class="err" id="err" role="alert"></div><div class="nav"><button class="btn" id="bk">رجوع</button>${S.edit?"":'<button class="btn" id="sv">حفظ وأكمل لاحقاً</button>'}<button class="btn p" id="nx">مراجعة التقييم</button></div>`;
  const err=m=>{$("err").textContent=m;$("err0").textContent=m};
- const need=i=>!!S.sc[i]&&S.sc[i]*2<L[i][1];
- const upd=()=>{let d=0;L.forEach((c,i)=>{const ok=S.sc[i]&&(!need(i)||(S.nt[i]||"").trim());if(ok)d++;$("rq"+i).textContent=need(i)?"* مطلوبة لأن الدرجة أقل من النصف":"";const b=$("b"+i);b.className=ok?"ok":"";b.textContent=S.sc[i]?`${S.sc[i]} من ${c[1]}`:`من ${c[1]}`});$("cnt").textContent=`${d} من ${L.length} بنود مكتملة`};upd();
+ const HINT="نقصت الدرجة عن الكاملة، رجاءً اذكري أي من البنود المفصّلة المذكورة تحت هذا البند نقصت الموظفة بسببه.";
+ const need=i=>!!S.sc[i]&&S.sc[i]<L[i][1];
+ const upd=()=>{let d=0;L.forEach((c,i)=>{const ok=S.sc[i]&&(!need(i)||(S.nt[i]||"").trim());if(ok)d++;$("rq"+i).textContent=need(i)?"*":"";const h=$("rh"+i);h.hidden=!need(i);h.textContent=need(i)?HINT:"";const b=$("b"+i);b.className=ok?"ok":"";b.textContent=S.sc[i]?`${S.sc[i]} من ${c[1]}`:`من ${c[1]}`});$("cnt").textContent=`${d} من ${L.length} بنود مكتملة`};upd();
  document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{const i=b.dataset.i;S.sc[i]=+b.dataset.v;b.parentNode.querySelectorAll(".chip").forEach(x=>x.classList.toggle("sel",x==b));upd()});
  document.querySelectorAll("[data-n]").forEach(t=>t.oninput=()=>{S.nt[t.dataset.n]=t.value;upd()});
  $("free").oninput=e=>S.free=e.target.value;$("bk").onclick=()=>go(0);
  if($("sv"))$("sv").onclick=async()=>{$("sv").disabled=true;err("جارٍ الحفظ...");try{await db.doc("mgrState/"+S.k).set({emps:{[S.eid]:{s:"draft",dr:JSON.stringify({sc:S.sc,nt:S.nt,free:S.free}),d:""}}},{merge:true});await refresh();go(0)}catch(e){err("تعذر الحفظ، حاولي مرة أخرى");$("sv").disabled=false}};
- $("nx").onclick=()=>{const i=L.findIndex((c,i)=>!S.sc[i]||(need(i)&&!(S.nt[i]||"").trim()));if(i>=0){err(S.sc[i]?`اكتبي الملاحظات في البند: ${L[i][0]} (الدرجة أقل من النصف)`:`اختاري الدرجة في البند: ${L[i][0]}`);const d=document.querySelectorAll("details")[i];d.open=true;d.scrollIntoView({block:"center"})}else go(2)}}
+ $("nx").onclick=()=>{const i=L.findIndex((c,i)=>!S.sc[i]||(need(i)&&!(S.nt[i]||"").trim()));if(i>=0){err(S.sc[i]?`اكتبي الملاحظات في البند: ${L[i][0]} (اذكري البند المفصّل الذي نقصت الموظفة بسببه)`:`اختاري الدرجة في البند: ${L[i][0]}`);const d=document.querySelectorAll("details")[i];d.open=true;d.scrollIntoView({block:"center"})}else go(2)}}
 function p3(){
  const L=items();let t=0,mx=0;L.forEach((c,i)=>{t+=S.sc[i]||0;mx+=c[1]});
  const back=m=>{$("view").innerHTML=`<h2>${m}</h2><div class="nav"><span></span><button class="btn p" id="again">العودة لقائمة الموظفات</button></div>`;$("again").onclick=()=>{Object.assign(S,{emp:"",eid:"",cat:-1,sc:{},nt:{},free:"",edit:false});go(0)}};
