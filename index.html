@@ -153,7 +153,7 @@ function login(){
 function hlist(){
  $("steps").innerHTML="";
  const nz=t=>String(t||"").replace(/[\u064B-\u0652\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim().toLowerCase();
- $("view").innerHTML=`<div class="wl"><small>مرحباً بك</small><h2>${esc(S.rater)}</h2></div><p class="mut">مسؤولة الحلقات · اختاري الحلقة لتقييم موظفاتها</p><input type="search" id="hq" placeholder="ابحثي باسم الحلقة" autocomplete="off" value="${esc(S.hq)}"><span class="count" id="hc"></span><div id="hr"></div><p class="err" id="err" role="alert"></p><div class="nav"><button class="btn" id="out">تغيير الاسم</button><span></span></div>`;
+ $("view").innerHTML=`<div class="wl"><small>مرحباً بك</small><h2>${esc(S.rater)}</h2></div><p class="mut">مسؤولة الحلقات · اختاري الحلقة لتقييم موظفاتها</p><input type="text" inputmode="search" id="hq" style="margin-bottom:12px" placeholder="ابحثي باسم الحلقة" autocomplete="off" value="${esc(S.hq)}"><span class="count" id="hc"></span><div id="hr"></div><p class="err" id="err" role="alert"></p><div class="nav"><button class="btn" id="out">تغيير الاسم</button><span></span></div>`;
  const show=()=>{const q=nz(S.hq),L=S.hals.filter(x=>nz(x.n).includes(q));
   $("hc").textContent=L.length+" حلقة";
   $("hr").innerHTML=L.length?L.map(x=>`<button type="button" class="row" data-h="${S.hals.indexOf(x)}"><div><b>${esc(x.n)}</b></div><span class="tag">فتح</span></button>`).join(""):'<p class="mut">لا توجد حلقة بهذا الاسم</p>';
