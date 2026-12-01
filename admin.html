@@ -179,7 +179,7 @@ function upd(keep){const rows=filt(),T={t:rows.length,d:0,r:0,x:0};rows.forEach(
    {k:"c",l:"الفئة",t:"s",get:r=>r.cat,click:f("cat","cat")},
    {k:"u",l:"الموقع",t:"s",get:r=>r.unit,click:f("unit","unit")},
    {k:"d",l:"المجال",t:"s",get:r=>r.dom,click:f("dom","dom")},
-   {k:"l",l:"القيادية",t:"s",get:r=>r.L,click:f("L","L")},
+   {k:"l",l:"القيادية / المقيِّمة",t:"s",get:r=>evn(r),click:f("L","L")},
    {k:"s",l:"الحالة",t:"s",get:r=>ST[r.st],h:r=>`<em class="bd ${r.st}">${ST[r.st]}</em>`,click:r=>{F.st=r.st;upd()}},
    {k:"p",l:"الدرجة",t:"n",get:r=>r.ev?pct(r.ev.total,r.ev.max):-1,h:r=>r.ev?`${r.ev.total}/${r.ev.max} (${pct(r.ev.total,r.ev.max)}٪)`:"—"},
    {k:"a",l:"إجراء",t:"s",nocsv:1,get:r=>r.st=="done"?"إعادة تعيين":"",h:r=>r.st=="done"?"إعادة تعيين":"",click:r=>{if(r.st=="done")resetDlg(r)}}
@@ -202,9 +202,10 @@ function orphans(){const O=D.R.filter(r=>r.st=="done"&&!r.ev);
  const b=o.querySelector("#rs");if(b)b.onclick=async()=>{b.disabled=true;$("rm").textContent="جارٍ التنفيذ...";
   const by={};O.forEach(r=>{(by[r.lk]=by[r.lk]||{})["emps."+r.id]=firebase.firestore.FieldValue.delete()});
   try{await Promise.all(Object.keys(by).map(k=>db.doc("mgrState/"+k).update(by[k])));c();load()}catch(e){b.disabled=false;$("rm").className="msg err";$("rm").textContent="تعذر التنفيذ"}}}
+function evn(r){const v=r.ev&&r.ev.ev;return v&&v.includes(" - ")?v.split(" - ").slice(1).join(" - "):r.L}
 function detail(r){const e=r.ev;let L=[];try{L=JSON.parse((e&&e.items)||"[]")}catch(x){}
  const o=document.createElement("div");o.className="ov";
- o.innerHTML=`<div class="card"><p><a class="lnk" id="cx">إغلاق ✕</a></p><h2>${esc(r.name)}</h2><p>${esc(r.cat)} · ${esc(r.unit)} · ${esc(r.dom)}<br>القيادية: ${esc(r.L)}<br>${e&&e.ev?`المقيِّمة: ${esc(e.ev)}<br>`:""}الحالة: <em class="bd ${r.st}">${ST[r.st]}</em></p>
+ o.innerHTML=`<div class="card"><p><a class="lnk" id="cx">إغلاق ✕</a></p><h2>${esc(r.name)}</h2><p>${esc(r.cat)} · ${esc(r.unit)} · ${esc(r.dom)}<br>القيادية: ${esc(r.L)}<br>${e&&e.ev?`المقيِّمة: ${esc(evn(r))}<br>`:""}الحالة: <em class="bd ${r.st}">${ST[r.st]}</em></p>
  ${e?`<p><b>المجموع:</b> ${e.total} من ${e.max} (${pct(e.total,e.max)}٪)</p><div class="tw"><table><tr><th>البند</th><th>الدرجة</th><th>الملاحظات</th></tr>${L.map(x=>`<tr><td>${esc(x.b)}</td><td>${x.s}/${x.m}</td><td>${esc(x.n)}</td></tr>`).join("")}</table></div>${e.free?`<p><b>مساحة حرة:</b> ${esc(e.free)}</p>`:""}`:'<p class="mut">لا يوجد تقييم مكتمل لهذه الموظفة بعد.</p>'}</div>`;
  document.body.appendChild(o);const c=()=>o.remove();o.onclick=ev=>{if(ev.target==o)c()};o.querySelector("#cx").onclick=c}
 
